@@ -2,9 +2,23 @@ const CART_KEY = "keranjang-ndhelik";
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) {}
 
+// ===== ATURAN ONGKIR (silakan sesuaikan) =====
+const PUSAT_KOTA = [-7.8713, 111.4625]; // kira-kira Alun-alun Ponorogo
+const RADIUS_KOTA_KM = 3;               // batas "Ponorogo kota"
+const ONGKIR_KOTA = 10000;
+const ONGKIR_PER_KM = 5000;
+
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const total = () => cart.reduce((t, i) => t + i.price * i.qty, 0);
 const save = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} };
+
+// Jarak garis lurus antara dua titik (km)
+function jarakKm([a, b], [c, d]) {
+    const r = x => x * Math.PI / 180;
+    const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(h));
+}
+const hitungOngkir = km => ONGKIR_KOTA + Math.ceil(Math.max(0, km - RADIUS_KOTA_KM)) * ONGKIR_PER_KM;
 
 // Pilihan tambahan sesuai isi menu
 function options(name, desc) {
@@ -24,12 +38,20 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="cart-panel">
                 <div class="cart-head"><h3>Keranjang Saya</h3><button data-act="close">Tutup</button></div>
                 <div id="cartList"></div>
-                <div class="cart-total"><span>Total</span><span id="cartTotal"></span></div>
-                <input id="buyer" placeholder="Nama pemesan">
-                <select id="type"><option>Reservasi</option><option>Bawa pulang</option></select>
-                <input id="time" placeholder="Hari & jam datang, mis. Sabtu 12.00">
+                             <div class="cart-total"><span>Total</span><span id="cartTotal"></span></div>
+                <input id="buyer" type="text" placeholder="Nama pemesan (wajib)" required>
+                <input id="phone" type="tel" placeholder="Nomor WhatsApp (wajib), mis. 081234567890">
+                 <select id="type"><option>Reservasi</option><option>Bawa pulang</option><option>Diantar</option></select>
+                <input id="time" placeholder="Hari & jam, mis. Sabtu 12.00">
                 <input id="people" type="number" min="1" placeholder="Jumlah orang">
                 <input id="place" placeholder="Tempat yang diinginkan, mis. dekat jendela">
+                <div id="delivery" hidden>
+                    <p><small>Ketuk peta di titik rumahmu.</small></p>
+                    <button data-act="gps">📍 Lokasi saya</button>
+                    <div id="map" style="height:240px;margin-top:8px;border-radius:12px"></div>
+                    <p id="fee"><small>Lokasi belum dipilih.</small></p>
+                    <textarea id="address" placeholder="No. rumah, RT/RW, dan patokan"></textarea>
+                </div>
                 <textarea id="orderNote" placeholder="Catatan tambahan"></textarea>
                 <button class="buy" data-act="photo">Pesan lewat WhatsApp</button>
                 <small>Pilih WhatsApp, lalu kontak Dapoer Ndhelik (0856-0280-8948).</small>
@@ -40,11 +62,56 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const $ = id => document.getElementById(id);
     const box = $("cartBox");
+    let map, pin, lokasi, km = 0, alamatPeta = "";
+    const ongkir = () => $("type").value === "Diantar" && lokasi ? hitungOngkir(km) : 0;
+    const mapsLink = () => `https://maps.google.com/?q=${lokasi[0].toFixed(6)},${lokasi[1].toFixed(6)}`;
+
+    function pilihLokasi(lat, lng) {
+        lokasi = [lat, lng];
+        km = jarakKm(PUSAT_KOTA, lokasi);
+        if (map) {
+            if (pin) pin.setLatLng(lokasi);
+            else pin = L.circleMarker(lokasi, { radius: 10, color: "#b3261e", fillOpacity: .8 }).addTo(map);
+        }
+        const info = `Jarak ±${km.toFixed(1)} km. Estimasi ongkir ${formatRupiah(hitungOngkir(km))}`;
+        $("fee").textContent = `${info}. Mencari alamat...`;
+        alamatPeta = "";
+        render();
+
+        const titik = lokasi;
+        const selesai = alamat => {
+            if (titik !== lokasi) return; // pembeli sudah pindah titik
+            alamatPeta = alamat;
+            $("fee").textContent = `${info}. Alamat: ${alamat}`;
+        };
+        fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=id&lat=${lat}&lon=${lng}`)
+            .then(r => r.ok ? r.json() : Promise.reject())
+            .then(d => selesai(d.display_name || "Tidak terbaca, lihat titik peta"))
+            .catch(() => selesai("Tidak terbaca, lihat titik peta"));
+    }
+
+    function bukaPeta() {
+        if (!window.L) return;
+        if (!map) {
+            map = L.map("map").setView(PUSAT_KOTA, 13);
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+            map.on("click", e => pilihLokasi(e.latlng.lat, e.latlng.lng));
+        }
+        setTimeout(() => map.invalidateSize(), 100);
+    }
+
+    function gps() {
+        if (!navigator.geolocation) return alert("HP ini tidak mendukung deteksi lokasi.");
+        navigator.geolocation.getCurrentPosition(p => {
+            pilihLokasi(p.coords.latitude, p.coords.longitude);
+            if (map) map.setView(lokasi, 16);
+        }, () => alert("Lokasi tidak terbaca. Izinkan akses lokasi atau ketuk peta."), { enableHighAccuracy: true });
+    }
 
     function render() {
         const count = cart.reduce((t, i) => t + i.qty, 0);
         $("cartBtn").textContent = `🛒 Keranjang (${count})`;
-        $("cartTotal").textContent = formatRupiah(total());
+        $("cartTotal").textContent = formatRupiah(total() + ongkir());
         $("cartList").innerHTML = cart.length ? cart.map((i, n) => `
             <div class="cart-item" data-n="${n}">
                 <div class="cart-line"><strong>${esc(i.name)}</strong><span>${formatRupiah(i.price * i.qty)}</span></div>
@@ -86,28 +153,40 @@ document.addEventListener("DOMContentLoaded", () => {
         el.querySelector(".order").replaceWith(btn);
     });
 
-    function order() {
-        const val = id => $(id).value.trim();
+       function order() {
+        const val = id => $(id).value.trim().replace(/\n/g, ", ");
         const o = {
-            buyer: val("buyer"), type: val("type"), time: val("time"),
-            people: val("people"), place: val("place"), note: val("orderNote").replace(/\n/g, ", "),
+            buyer: val("buyer"), phone: val("phone").replace(/[\s-]/g, ""),
+            type: val("type"), time: val("time"),
+            people: val("people"), place: val("place"), address: val("address"), note: val("orderNote"),
             date: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
         };
-        const reservasi = o.type === "Reservasi";
         if (!cart.length) return alert("Keranjang masih kosong.");
         if (!o.buyer) return alert("Isi nama pemesan dulu ya.");
+        if (!/^(\+62|62|0)8\d{7,12}$/.test(o.phone)) return alert("Isi nomor WhatsApp yang benar, mis. 081234567890.");
         if (!o.time) return alert("Isi hari dan jamnya dulu ya.");
-        if (reservasi && !(+o.people >= 1)) return alert("Isi jumlah orang dulu ya.");
-        if (!reservasi) o.people = o.place = "";
+        if (o.type === "Reservasi" && !(+o.people >= 1)) return alert("Isi jumlah orang dulu ya.");
+        if (o.type === "Diantar" && !lokasi) return alert("Pilih lokasi di peta dulu ya.");
+        if (o.type === "Diantar" && !alamatPeta) return alert("Alamat masih dicari, tunggu sebentar ya.");
+        if (o.type === "Diantar" && !o.address) return alert("Isi nomor rumah atau patokan dulu ya.");
+        if (o.type !== "Reservasi") o.people = o.place = "";
+        if (o.type !== "Diantar") o.address = "";
         return o;
     }
 
-    const info = o => [
-        ["Nama", o.buyer], ["Jenis", o.type],
-        [o.type === "Reservasi" ? "Datang" : "Diambil", o.time],
-        ["Jumlah orang", o.people], ["Tempat", o.place],
-        ["Catatan", o.note], ["Dipesan", o.date]
-    ].filter(x => x[1]);
+    const info = o => {
+        const antar = o.type === "Diantar";
+        return [
+            ["Nama", o.buyer], ["No. WhatsApp", o.phone], ["Jenis", o.type],
+            [o.type === "Reservasi" ? "Datang" : antar ? "Diantar jam" : "Diambil", o.time],
+            ["Jumlah orang", o.people], ["Tempat", o.place],
+            ["Alamat sesuai peta", antar ? alamatPeta : ""],
+            ["Detail / patokan", o.address],
+            ["Titik peta", antar ? `${lokasi[0].toFixed(6)}, ${lokasi[1].toFixed(6)}` : ""],
+            ["Jarak", antar ? `±${km.toFixed(1)} km dari pusat kota` : ""],
+            ["Catatan", o.note], ["Dipesan", o.date]
+        ].filter(x => x[1]);
+    };
 
     // Membuat gambar rincian pesanan
     function receipt(o) {
@@ -140,7 +219,11 @@ document.addEventListener("DOMContentLoaded", () => {
             if (i.note) wrap(`Catatan: ${i.note}`, 22);
             rule();
         });
-        wrap("TOTAL", 32, true, formatRupiah(total()));
+        if (o.type === "Diantar") {
+            wrap("Subtotal", 24, false, formatRupiah(total()));
+            wrap("Estimasi ongkir", 24, false, formatRupiah(ongkir()));
+        }
+        wrap("TOTAL", 32, true, formatRupiah(total() + ongkir()));
 
         c.width = W;
         c.height = 150 + rows.reduce((h, r) => h + r.size * 1.5, 0) + P;
@@ -162,29 +245,77 @@ document.addEventListener("DOMContentLoaded", () => {
         return c;
     }
 
-    function sendPhoto() {
+        function sendPhoto() {
         const o = order();
         if (!o) return;
-        // Dibuat langsung (tanpa menunggu) agar menu "Bagikan" tidak diblokir HP
-        const data = atob(receipt(o).toDataURL("image/png").split(",")[1]);
-        const file = new File([Uint8Array.from(data, ch => ch.charCodeAt(0))], "pesanan-ndhelik.png", { type: "image/png" });
+
+        const dataUrl = receipt(o).toDataURL("image/png");
+        if (!dataUrl || dataUrl.length < 100) {
+            alert("Gagal membuat gambar nota. Coba lagi.");
+            return;
+        }
+
+        const data = atob(dataUrl.split(",")[1]);
+        const file = new File(
+            [Uint8Array.from(data, ch => ch.charCodeAt(0))],
+            "pesanan-ndhelik.png",
+            { type: "image/png" }
+        );
+
+        const link = o.type === "Diantar" ? mapsLink() : "";
+        const pesan = [
+            "Halo Dapoer Ndhelik, saya mau pesan.",
+            o.buyer ? `Nama: ${o.buyer}` : "",
+            o.type ? `Jenis: ${o.type}` : "",
+            o.time ? `Waktu: ${o.time}` : "",
+            link ? `Lokasi: ${link}` : "",
+            "Foto nota terlampir."
+        ].filter(Boolean).join("\n");
+
+        const waUrl = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`;
+
         const download = () => {
             const a = document.createElement("a");
             a.href = URL.createObjectURL(file);
             a.download = file.name;
+            document.body.appendChild(a);
             a.click();
-            window.open(`https://wa.me/${NOMOR_WA}`, "_blank");
-            alert("Foto pesanan diunduh. Lampirkan di chat WhatsApp Dapoer Ndhelik.");
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         };
-        if (navigator.canShare?.({ files: [file] })) {
-            navigator.share({ files: [file] }).catch(e => { if (e.name !== "AbortError") download(); });
-        } else download();
+
+        const bukaWA = () => {
+            const win = window.open(waUrl, "_blank");
+            if (!win) location.href = waUrl;
+        };
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], text: pesan })
+                .then(() => {})
+                .catch(err => {
+                    if (err.name === "AbortError") return;
+                    download();
+                    bukaWA();
+                    alert("Foto pesanan diunduh. Lampirkan di chat WhatsApp Dapoer Ndhelik.");
+                });
+            return;
+        }
+
+        download();
+        bukaWA();
+        alert("Foto pesanan diunduh. Lampirkan di chat WhatsApp Dapoer Ndhelik.");
     }
 
-    $("cartBtn").onclick = () => { box.hidden = false; };
+    $("cartBtn").onclick = () => {
+        box.hidden = false;
+        if ($("type").value === "Diantar") bukaPeta();
+    };
     $("type").onchange = () => {
-        $("people").hidden = $("place").hidden = $("type").value !== "Reservasi";
-        $("time").placeholder = $("type").value === "Reservasi" ? "Hari & jam datang, mis. Sabtu 12.00" : "Hari & jam diambil, mis. Sabtu 12.00";
+        const type = $("type").value;
+        $("people").hidden = $("place").hidden = type !== "Reservasi";
+        $("delivery").hidden = type !== "Diantar";
+        if (type === "Diantar") bukaPeta();
+        render();
     };
 
     box.addEventListener("click", e => {
@@ -194,6 +325,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const n = +e.target.closest(".cart-item")?.dataset.n;
         if (act === "close") box.hidden = true;
         if (act === "more") { box.hidden = true; goToSlide("buku"); }
+        if (act === "gps") return gps();
         if (act === "photo") return sendPhoto();
         if (act === "plus") cart[n].qty++;
         if (act === "minus" && cart[n].qty > 1) cart[n].qty--;
