@@ -245,7 +245,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return c;
     }
 
-        function sendPhoto() {
+            function sendPhoto() {
         const o = order();
         if (!o) return;
 
@@ -274,36 +274,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const waUrl = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`;
 
-        const download = () => {
-            const a = document.createElement("a");
-            a.href = URL.createObjectURL(file);
-            a.download = file.name;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        };
+        // 1. Unduh foto nota terlebih dahulu
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(file);
+        a.download = file.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 
-        const bukaWA = () => {
-            const win = window.open(waUrl, "_blank");
-            if (!win) location.href = waUrl;
-        };
+        // 2. LANGSUNG buka WhatsApp Dapoer Ndhelik
+        //    Pakai location.href supaya tidak diblokir popup blocker,
+        //    dan pasti pindah tab/aplikasi WA.
+        window.location.href = waUrl;
 
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            navigator.share({ files: [file], text: pesan })
-                .then(() => {})
-                .catch(err => {
-                    if (err.name === "AbortError") return;
-                    download();
-                    bukaWA();
-                    alert("Foto pesanan diunduh. Lampirkan di chat WhatsApp Dapoer Ndhelik.");
-                });
-            return;
-        }
-
-        download();
-        bukaWA();
-        alert("Foto pesanan diunduh. Lampirkan di chat WhatsApp Dapoer Ndhelik.");
+        // 3. Info ke user
+        setTimeout(() => {
+            alert("Foto pesanan diunduh. Lampirkan di chat WhatsApp Dapoer Ndhelik.");
+        }, 300);
     }
 
     $("cartBtn").onclick = () => {
