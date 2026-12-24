@@ -25,14 +25,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="cart-head"><h3>Keranjang Saya</h3><button data-act="close">Tutup</button></div>
                 <div id="cartList"></div>
                 <div class="cart-total"><span>Total</span><span id="cartTotal"></span></div>
-                <small>Belum termasuk ongkos kirim.</small>
                 <input id="buyer" placeholder="Nama pemesan">
-                <select id="type"><option>Makan di tempat</option><option>Bawa pulang</option><option>Diantar</option></select>
-                <textarea id="address" placeholder="Alamat lengkap" hidden></textarea>
-                <textarea id="orderNote" placeholder="Catatan pesanan, mis. diambil jam 12"></textarea>
-                <button class="buy" data-act="buy">Beli lewat WhatsApp</button>
-                <button class="more" data-act="photo">Kirim foto rincian</button>
-                <small>Untuk foto: pilih WhatsApp, lalu kontak Dapoer Ndhelik (0856-0280-8948).</small>
+                <select id="type"><option>Reservasi</option><option>Bawa pulang</option></select>
+                <input id="time" placeholder="Hari & jam datang, mis. Sabtu 12.00">
+                <input id="people" type="number" min="1" placeholder="Jumlah orang">
+                <input id="place" placeholder="Tempat yang diinginkan, mis. dekat jendela">
+                <textarea id="orderNote" placeholder="Catatan tambahan"></textarea>
+                <button class="buy" data-act="photo">Pesan lewat WhatsApp</button>
+                <small>Pilih WhatsApp, lalu kontak Dapoer Ndhelik (0856-0280-8948).</small>
                 <button class="more" data-act="more">+ Tambah menu lain</button>
                 <button class="more" data-act="clear">Kosongkan keranjang</button>
             </div>
@@ -87,36 +87,27 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     function order() {
-        const buyer = $("buyer").value.trim();
-        const type = $("type").value;
-        const address = $("address").value.trim();
+        const val = id => $(id).value.trim();
+        const o = {
+            buyer: val("buyer"), type: val("type"), time: val("time"),
+            people: val("people"), place: val("place"), note: val("orderNote").replace(/\n/g, ", "),
+            date: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
+        };
+        const reservasi = o.type === "Reservasi";
         if (!cart.length) return alert("Keranjang masih kosong.");
-        if (!buyer) return alert("Isi nama pemesan dulu ya.");
-        if (type === "Diantar" && !address) return alert("Isi alamat pengantaran dulu ya.");
-        return { buyer, type, address, note: $("orderNote").value.trim(), date: new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) };
+        if (!o.buyer) return alert("Isi nama pemesan dulu ya.");
+        if (!o.time) return alert("Isi hari dan jamnya dulu ya.");
+        if (reservasi && !(+o.people >= 1)) return alert("Isi jumlah orang dulu ya.");
+        if (!reservasi) o.people = o.place = "";
+        return o;
     }
 
-    const info = o => [["Nama", o.buyer], ["Jenis", o.type], ["Alamat", o.type === "Diantar" ? o.address : ""], ["Catatan", o.note], ["Waktu", o.date]].filter(x => x[1]);
-
-    function buy() {
-        const o = order();
-        if (!o) return;
-        const line = "━━━━━━━━━━━━━━";
-        const items = cart.map((i, n) => [
-            `*${n + 1}. ${i.name}*`,
-            `    ${i.qty} x ${formatRupiah(i.price)} = ${formatRupiah(i.price * i.qty)}`,
-            ...i.opts.map(([label], k) => `    • ${label}: ${i.pick[k]}`),
-            i.note ? `    • Catatan: ${i.note}` : ""
-        ].filter(Boolean).join("\n"));
-        const text = [
-            "*PESANAN BARU - DAPOER NDHELIK*", line,
-            ...info(o).map(([k, v]) => `*${k}:* ${v}`), line,
-            items.join("\n\n"), line,
-            `*TOTAL: ${formatRupiah(total())}*`,
-            "_Belum termasuk ongkos kirim_"
-        ].join("\n");
-        location.href = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(text)}`;
-    }
+    const info = o => [
+        ["Nama", o.buyer], ["Jenis", o.type],
+        [o.type === "Reservasi" ? "Datang" : "Diambil", o.time],
+        ["Jumlah orang", o.people], ["Tempat", o.place],
+        ["Catatan", o.note], ["Dipesan", o.date]
+    ].filter(x => x[1]);
 
     // Membuat gambar rincian pesanan
     function receipt(o) {
@@ -150,7 +141,6 @@ document.addEventListener("DOMContentLoaded", () => {
             rule();
         });
         wrap("TOTAL", 32, true, formatRupiah(total()));
-        wrap("Belum termasuk ongkos kirim", 20);
 
         c.width = W;
         c.height = 150 + rows.reduce((h, r) => h + r.size * 1.5, 0) + P;
@@ -158,12 +148,13 @@ document.addEventListener("DOMContentLoaded", () => {
         x.fillStyle = "#4A3426"; x.fillRect(0, 0, W, 112);
         x.fillStyle = "#FFFDF9"; x.textAlign = "center";
         x.font = "bold 36px sans-serif"; x.fillText("Dapoer Ndhe’lik", W / 2, 54);
-        x.font = "22px sans-serif"; x.fillText("Rincian Pesanan", W / 2, 90);
+        x.font = "22px sans-serif";
+        x.fillText(o.type === "Reservasi" ? "Rincian Reservasi" : "Rincian Pesanan", W / 2, 90);
         let y = 140;
         rows.forEach(r => {
             y += r.size * 1.5;
-            x.fillStyle = "#4A3426";
             if (r.rule) { x.fillStyle = "#B8935A"; x.fillRect(P, y - 12, W - P * 2, 2); return; }
+            x.fillStyle = "#4A3426";
             x.font = `${r.bold ? "bold " : ""}${r.size}px sans-serif`;
             x.textAlign = "left"; x.fillText(r.t, P, y - 8);
             x.textAlign = "right"; x.fillText(r.right, W - P, y - 8);
@@ -182,7 +173,8 @@ document.addEventListener("DOMContentLoaded", () => {
             a.href = URL.createObjectURL(file);
             a.download = file.name;
             a.click();
-            alert("Foto pesanan diunduh. Lampirkan di chat WhatsApp Dapoer Ndhelik (0856-0280-8948).");
+            window.open(`https://wa.me/${NOMOR_WA}`, "_blank");
+            alert("Foto pesanan diunduh. Lampirkan di chat WhatsApp Dapoer Ndhelik.");
         };
         if (navigator.canShare?.({ files: [file] })) {
             navigator.share({ files: [file] }).catch(e => { if (e.name !== "AbortError") download(); });
@@ -190,7 +182,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     $("cartBtn").onclick = () => { box.hidden = false; };
-    $("type").onchange = () => { $("address").hidden = $("type").value !== "Diantar"; };
+    $("type").onchange = () => {
+        $("people").hidden = $("place").hidden = $("type").value !== "Reservasi";
+        $("time").placeholder = $("type").value === "Reservasi" ? "Hari & jam datang, mis. Sabtu 12.00" : "Hari & jam diambil, mis. Sabtu 12.00";
+    };
 
     box.addEventListener("click", e => {
         if (e.target === box) box.hidden = true;
@@ -199,7 +194,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const n = +e.target.closest(".cart-item")?.dataset.n;
         if (act === "close") box.hidden = true;
         if (act === "more") { box.hidden = true; goToSlide("buku"); }
-        if (act === "buy") return buy();
         if (act === "photo") return sendPhoto();
         if (act === "plus") cart[n].qty++;
         if (act === "minus" && cart[n].qty > 1) cart[n].qty--;

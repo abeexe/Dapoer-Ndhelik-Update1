@@ -1,0 +1,21 @@
+/* ===== LATAR BERTEMA MAKANAN ===== */
+body { background: #f8f3ea; }
+body::before { content: ""; position: fixed; inset: 0; opacity: .16; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='none' stroke='%236b4a2e' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 62h60c-2 20-14 30-30 30S32 82 30 62zM48 50q-6-8 0-18M70 50q-6-8 0-18'/%3E%3Cpath d='M220 40v60M210 40v18q10 14 20 0V40M258 100V40q20 12 10 36h-10'/%3E%3Cpath d='M130 190q34 4 48-36q-46-2-48 36zM130 190l30-22'/%3E%3Cpath d='M40 236q10 40 54 42q-30-12-36-46q-9-7-18 4zM49 230q0-10 10-14'/%3E%3Cpath d='M232 220h42l-6 56h-30zM254 236l12-36M234 236h38'/%3E%3C/svg%3E"); }
+
+/* ===== GAYA MODERN ===== */
+.home-slide .slide-inner::before { content: ""; position: absolute; width: min(520px, 100%); aspect-ratio: 1; top: 0; background: radial-gradient(circle, rgba(255,253,249,.92) 30%, transparent 70%); z-index: -1; }
+.home-slide .slide-inner { position: relative; isolation: isolate; }
+.cover-logo { width: 148px; height: 148px; box-shadow: 0 0 0 2px var(--gold), 0 18px 40px rgba(74,52,38,.35); }
+.home-nav-btn, .info-card, .kontak-item, .lokasi-card, .tentang-text, .section-head { background: rgba(255,253,249,.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.tentang-text, .section-head { border-radius: 22px; padding: 22px; }
+.info-card { padding-inline: 16px; }
+.home-nav-btn, .kontak-item, .lokasi-card { box-shadow: 0 10px 26px rgba(74,52,38,.12); transition: transform .2s, box-shadow .2s, border-color .2s; }
+.home-nav-btn:hover, .kontak-item:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(74,52,38,.2); }
+.home-nav-btn:first-child, .btn-gold, .cart-btn, .wa-float, .cart-panel .buy { background: linear-gradient(135deg, #6b4128, #3a2418); }
+.cart-btn, .wa-float { box-shadow: 0 8px 22px rgba(58,36,24,.35); }
+.chips { background: rgba(251,241,225,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 99px; padding: 10px; scrollbar-width: none; }
+.sheet { background: rgba(255,253,249,.93); border-radius: 18px; box-shadow: 0 16px 36px rgba(74,52,38,.14); }
+.slide.active .slide-inner > * { animation: muncul .6s ease backwards; }
+@keyframes muncul { from { opacity: 0; translate: 0 16px; } }
+@media (prefers-reduced-motion: reduce) { .slide.active .slide-inner > * { animation: none; } }
