@@ -1,272 +1,79 @@
-// ===== FUNGSI NAVIGASI SLIDE =====
-function goToSlide(slideId) {
-    document.querySelectorAll('.slide').forEach(slide => {
-        slide.classList.remove('active');
-    });
-    
-    const target = document.getElementById(slideId);
-    if (target) {
-        target.classList.add('active');
-        target.scrollTop = 0;
-    }
+// ===== NAVIGASI (tombol kembali HP ikut berfungsi) =====
+function showSlide() {
+    const target = document.getElementById(location.hash.slice(1)) || document.getElementById("home");
+    document.querySelectorAll('.slide').forEach(s => s.classList.toggle('active', s === target));
+    target.scrollTop = 0;
 }
+function goToSlide(id) { location.hash = id; }
+window.addEventListener('hashchange', showSlide);
+document.addEventListener('DOMContentLoaded', showSlide);
 
-// ===== DATA MENU (per halaman buku) =====
+// ===== DATA MENU: [nama, harga dalam ribuan, isi paket] =====
+const J = "Jus Jambu Merah/Semangka/Melon";
+const LU = "Nasi + Lodeh + Urap + Lalapan + Sambal + ", T = "Nasi + Tempe + Tahu + Terong + Lalapan + Sambal Tempong + ";
+const S = "Es Teh/Jeruk", N = "Nasi + Lalapan + Sambal + ", UR = "Nasi + Urap + Lalapan + Sambal + ";
+const porsi = n => `${n} Porsi Nasi Putih/Tiwul + Urap + Lalapan + Sambal + Lodeh + ${n} Es Teh/Jeruk`;
+// Format: [nama, harga dalam ribuan, isi paket]
 const pages = [
-    {
-        kicker: "1",
-        title: "Menu Paket",
-        subtitle: "Sajian lengkap untuk keluarga & acara",
-        items: [
-            { nama: "Paket Ayam Ingkung - Large", deskripsi: "6 Porsi Nasi Putih/Tiwul + Urap + Lalapan + Sambel + Lodeh + 6 Es Teh/Es Jeruk", harga: 185000 },
-            { nama: "Paket Ayam Ingkung - Medium", deskripsi: "4 Porsi Nasi Putih/Tiwul + Urap + Lalapan + Sambel + Lodeh + 4 Es Teh/Es Jeruk", harga: 145000 },
-            { nama: "Paket Ayam Ingkung - Small", deskripsi: "4 Porsi Nasi Putih/Tiwul + Urap + Lalapan + Sambel + Lodeh + 4 Es Teh/Es Jeruk", harga: 130000 },
-            { nama: "Paket Bebek Ingkung", deskripsi: "4 Porsi Nasi Putih/Tiwul + Urap + Lalapan + Sambel + Lodeh + 4 Es Teh/Es Jeruk", harga: 150000 },
-            { nama: "Paket Bebek Goreng", deskripsi: "Nasi + Lodeh + Urap + Sambel + Lalapan + Es Teh / Es Jeruk", harga: 40000 },
-            { nama: "Paket Bebek Panggang", deskripsi: "Nasi Putih/Tiwul + Urap + Lalapan + Sambel + Lodeh + Es Teh / Es Jeruk", harga: 42000 },
-            { nama: "Paket Ayam Kampung 1/4 Sambel Tempong", deskripsi: "Nasi + Tempe + Tahu + Terong + Lalapan + Sambel Tempong + Es Teh/Es Jeruk", harga: 34000 },
-            { nama: "Paket Ayam Kampung Goreng 1/4", deskripsi: "Nasi + Lodeh + Urap + Sambel + Lalapan + Es Teh/Es Jeruk", harga: 32000 },
-            { nama: "Paket Ayam Kampung Panggang 1/4", deskripsi: "Nasi + Lodeh + Urap + Sambel + Lalapan + Es Teh/Es Jeruk", harga: 33000 },
-            { nama: "Paket Ayam Ekonomis Goreng / Bakar", deskripsi: "Nasi + Urap + Sambel + Lalapan + Es Teh/Es Jeruk", harga: 24000 },
-            { nama: "Paket Ayam Ekonomis Sambal Tempong", deskripsi: "Nasi + Tempe + Tahu + Terong + Lalapan + Sambel Tempong + Es Teh/Es Jeruk", harga: 24000 }
-        ]
-    },
-    {
-        kicker: "2",
-        title: "Makanan Utama",
-        subtitle: "Aneka olahan ayam, bebek, ikan, dan udang",
-        items: [
-            { nama: "Ayam Ingkung Utuh - Large", harga: 125000 },
-            { nama: "Ayam Ingkung Utuh - Medium", harga: 100000 },
-            { nama: "Ayam Ingkung Utuh - Small", harga: 85000 },
-            { nama: "Ayam Kampung Sambal Tempong", harga: 25000 },
-            { nama: "Ayam Kampung Panggang 1/4", harga: 23000 },
-            { nama: "Ayam Kampung Goreng 1/4", harga: 22000 },
-            { nama: "Ayam Kampung Bumbu Telur Asin", harga: 30000 },
-            { nama: "Ayam Ekonomis Panggang", harga: 15000 },
-            { nama: "Ayam Ekonomis Goreng", harga: 15000 },
-            { nama: "Ayam Fillet Bumbu Telur Asin", harga: 25000 },
-            { nama: "Bebek Ingkung", harga: 110000 },
-            { nama: "Bebek Panggang 1/4", harga: 32000 },
-            { nama: "Bebek Goreng 1/4", harga: 30000 },
-            { nama: "Bebek Bumbu Telur Asin", harga: 38000 },
-            { nama: "Iga Endulita", harga: 35000 },
-            { nama: "Udang Goreng", harga: 15000 },
-            { nama: "Udang Bakar", harga: 15000 },
-            { nama: "Udang Asam Manis (2 Porsi)", harga: 60000 },
-            { nama: "Udang Bumbu Telur Asin (2 Porsi)", harga: 60000 },
-            { nama: "Ikan Benggol Sambal Tempong", harga: 20000 },
-            { nama: "Nila Goreng", harga: 20000 },
-            { nama: "Nila Bakar", harga: 23000 },
-            { nama: "Nila Bumbu Telur Asin", harga: 30000 },
-            { nama: "Lele Goreng", harga: 14000 },
-            { nama: "Lele Bakar", harga: 17000 },
-            { nama: "Telur Kriwul", harga: 6000 },
-            { nama: "Gurami Goreng (2 Porsi)", harga: 50000 },
-            { nama: "Gurami Bakar (2 Porsi)", harga: 60000 },
-            { nama: "Gurami Asam Manis (2 Porsi)", harga: 70000 },
-            { nama: "Gurami Bumbu Telur Asin (2 Porsi)", harga: 70000 }
-        ]
-    },
-    {
-        kicker: "3",
-        title: "Mie, Nasi & Pendamping",
-        subtitle: "Karbohidrat dan pelengkap hidangan",
-        items: [
-            { nama: "Mie Goreng Ndhe'lik Ori", deskripsi: "Mie + Sayur + Telur", harga: 15000 },
-            { nama: "Mie Goreng Ndhe'lik Spesial", deskripsi: "Telur + Ayam + Sosis + Bakso", harga: 20000 },
-            { nama: "Mie Kuah Ndhe'lik Ori", deskripsi: "Mie + Sayur + Telur", harga: 15000 },
-            { nama: "Mie Kuah Ndhe'lik Spesial", deskripsi: "Telur + Ayam + Sosis + Bakso", harga: 20000 },
-            { nama: "Nasi Goreng Original", deskripsi: "Sayur + Telur", harga: 15000 },
-            { nama: "Nasi Goreng Spesial", deskripsi: "Sayur + Telur + Ayam", harga: 18000 },
-            { nama: "Nasi Putih", harga: 5000 },
-            { nama: "Nasi Tiwul", harga: 5000 },
-            { nama: "Sambal Tomat", harga: 2000 },
-            { nama: "Sambal Ijo", harga: 2000 },
-            { nama: "Sambal Tempong", harga: 2000 },
-            { nama: "Sambal Bawang", harga: 2000 },
-            { nama: "Cha Kangkung", harga: 7000 },
-            { nama: "Cha Toge", harga: 7000 },
-            { nama: "Cha Daun Pepaya", harga: 7000 },
-            { nama: "Terong Sambal", harga: 7000 }
-        ]
-    },
-    {
-        kicker: "4",
-        title: "Minuman",
-        subtitle: "Kopi, aneka es, dan minuman hangat",
-        items: [
-            { nama: "Kopi Hitam Cangkir Kecil", harga: 5000 },
-            { nama: "Kopi Hitam Cangkir Besar", harga: 7000 },
-            { nama: "Americano", harga: 10000 },
-            { nama: "Neslo (Nescafe Milo)", harga: 10000 },
-            { nama: "Kopi Susu", harga: 8000 },
-            { nama: "Kopi Latte", harga: 12000 },
-            { nama: "Kopi Cokot", harga: 7000 },
-            { nama: "Kopi Gelas Cantel", harga: 8000 },
-            { nama: "Es Kelapa Muda", harga: 17000 },
-            { nama: "Es Teler Creamy", harga: 18000 },
-            { nama: "Es Matcha", harga: 15000 },
-            { nama: "Red Velvet", harga: 15000 },
-            { nama: "Soda Gembira", harga: 13000 },
-            { nama: "Chen Chu Nai Cha", harga: 10000 },
-            { nama: "Naicha", harga: 7000 },
-            { nama: "Es Cao", harga: 6000 },
-            { nama: "Wedang Jahe", harga: 8000 },
-            { nama: "Kujaseruk (Minuman Rempah Ndhe'lik Es/Hangat)", harga: 6000 },
-            { nama: "Kunyit Asam Ramuan Simbah", harga: 9000 },
-            { nama: "Milo (Es/Hangat)", harga: 6000 },
-            { nama: "Jeruk (Es/Hangat)", harga: 6000 },
-            { nama: "Teh (Es/Hangat)", harga: 6000 },
-            { nama: "Air Mineral", harga: 6000 }
-        ]
-    },
-    {
-        kicker: "5",
-        title: "Aneka Jus",
-        subtitle: "Jus buah segar dan racikan sehat",
-        items: [
-            { nama: "Jus Tomat", harga: 12000 },
-            { nama: "Jus Wortel", harga: 12000 },
-            { nama: "Jus Nanas", harga: 12000 },
-            { nama: "Jus Nangka", harga: 12000 },
-            { nama: "Jus Semangka", harga: 12000 },
-            { nama: "Jus Hidrasi (Semangka + Nanas)", harga: 14000 },
-            { nama: "Jus Glowing (Wortel + Tomat)", harga: 14000 },
-            { nama: "Jus Imunitas (Wortel + Nanas)", harga: 14000 },
-            { nama: "Jus Antioksidan (Timun + Nanas)", harga: 14000 },
-            { nama: "Jus Melon", harga: 14000 },
-            { nama: "Jus Wortel + Timun + Nanas", harga: 15000 },
-            { nama: "Jus Timun + Wortel + Tomat", harga: 15000 },
-            { nama: "Jus Timun + Nanas + Nipis", harga: 15000 },
-            { nama: "Jus Semangka + Wortel + Timun", harga: 15000 },
-            { nama: "Jus Semangka + Nanas + Tomat", harga: 15000 }
-        ]
-    },
-    {
-        kicker: "6",
-        title: "Snack & Camilan",
-        subtitle: "Teman ngobrol dan santai Anda",
-        items: [
-            { nama: "Pisang Coklat", harga: 10000 },
-            { nama: "Pisang Goreng", harga: 10000 },
-            { nama: "Onion Ring", harga: 10000 },
-            { nama: "Cireng Ori Sambel Rujak", harga: 10000 },
-            { nama: "Tanping Original", harga: 10000 },
-            { nama: "Tanping Abon", harga: 15000 },
-            { nama: "Tanping Sosis", harga: 15000 },
-            { nama: "Mix Platter", deskripsi: "Nugget, Tahu Crispy, Kentang, Sosis", harga: 15000 },
-            { nama: "Sui Ciao (Isi 10)", harga: 25000 },
-            { nama: "Kentang Goreng", harga: 10000 },
-            { nama: "Tempe Mendoan", harga: 7000 },
-            { nama: "Tahu Crispy", harga: 7000 },
-            { nama: "Nugget", harga: 10000 },
-            { nama: "Risol Mayo", harga: 12000 }
-        ]
-    }
+ {title:"Panggang Utuh", groups:[["Paket",[
+  ["Paket Ayam Panggang Utuh - Large",185,porsi(6)],["Paket Ayam Panggang Utuh - Medium",145,porsi(4)],["Paket Ayam Panggang Utuh - Small",130,porsi(4)],["Paket Bebek Panggang Utuh",150,porsi(4)]]],
+  ["Non Paket (Urap + Lalap + Sambal)",[["Ayam Panggang Utuh - Large",125],["Ayam Panggang Utuh - Medium",100],["Ayam Panggang Utuh - Small",85],["Bebek Panggang Utuh",110]]]]},
+ {title:"Menu Utama 1", list:"Ayam Kampung Goreng 1/4:22;Ayam Kampung Panggang 1/4:23;Ayam Kampung Goreng Tempong:23;Ayam Kampung Panggang Tempong:24;Ayam Kampung Saos Telur Asin:32;Ayam Ekonomis Panggang:15;Ayam Ekonomis Goreng:15;Ayam Ekonomis Sambal Tempong:17;Ayam Fillet Saos Telur Asin:25;Ayam Fillet Asam Manis:25;Lodho Ayam Kampung:25;Lodho Ayam Ekonomis:17;Bebek Panggang:32;Bebek Goreng:30;Bebek Saos Telur Asin:40;Bebek Goreng Sambal Tempong:32;Bebek Panggang Sambal Tempong:32;Iga Endulita:35;Telur Kriwul:6"},
+ {title:"Menu Utama 2", list:"Ikan Benggol Goreng:20;Ikan Benggol Panggang:23;Ikan Benggol Goreng Sambal Tempong:23;Ikan Benggol Panggang Sambal Tempong:23;Nila Goreng:21;Nila Panggang:23;Nila Goreng Sambal Tempong:23;Nila Panggang Sambal Tempong:23;Nila Saos Telur Asin:32;Lele Goreng:15;Lele Panggang:17;Gurami Goreng:50;Gurami Panggang:60;Gurami Saos Telur Asin:70;Gurami Asam Manis:70;Udang Goreng:15;Udang Panggang:15;Udang Telur Asin:60;Udang Asam Manis:60"},
+ {title:"Paket Single 1", groups:[["",[
+  ["Paket Ayam Kampung Goreng 1/4 Sambal Tempong",33,T+S],["Paket Ayam Kampung Panggang Sambal Tempong",34,"Nasi + Lodeh + Urap + Lalapan + Sambal Tempong + "+S],["Paket Ayam Kampung Goreng 1/4",32,LU+S],["Paket Ayam Kampung Panggang 1/4",33,LU+S],["Paket Ayam Ekonomis Goreng / Bakar",24,UR+S],["Paket Ayam Ekonomis Sambal Tempong",24,T+S],["Paket Bebek Goreng",40,LU+S]]]]},
+ {title:"Paket Single 2", groups:[["",[
+  ["Paket Bebek Panggang",42,LU+S],["Paket Bebek Telur Asin",44,N+S],["Paket Bebek Goreng Sambal Tempong",41,T+S],["Paket Ayam Kampung Telur Asin",41,N+S],["Paket Nila Goreng",29,LU+S],["Paket Nila Bakar",32,LU+S],["Paket Ayam Fillet Saus Telur Asin",34,N+S]]]]},
+ {title:"Paket Single 3", groups:[["",[["Paket Nila Telur Asin",41,N+S],["Paket Nila Goreng Sambal Tempong",32,T+S],["Paket Nila Bakar Sambal Tempong",32,UR+S]]]]}
 ];
+[["Ayam Kampung",[38,37,47,38,39]],["Bebek",[47,45,55,47,47]],["Nila",[47,45,55,47,47]]].forEach(([x,h],i)=>{
+ const nm = x==="Nila" ? ["Bakar","Goreng","Telur Asin","Goreng Sambal Tempong","Panggang Sambal Tempong"] : ["Panggang","Goreng","Saus Telur Asin","Goreng Sambal Tempong","Panggang Sambal Tempong"];
+ const isi = [LU, LU, N, T, "Nasi + Lodeh + Urap + Lalapan + Sambal Tempong + "];
+ pages.push({title:`Paket Premium ${i+1}`, groups:[["",nm.map((n,k)=>[`Paket ${x} ${n}`,h[k],isi[k]+J])]]});
+});
+pages.push(
+ {title:"Paket Premium 4", groups:[["",[["Paket Ikan Benggol Bakar",38,UR+J],["Paket Ikan Benggol Goreng",35,UR+J],["Paket Ikan Benggol Goreng Sambal Tempong",37,T+J]]]]},
+ {title:"Nasi Goreng, Mie & Snack", groups:[["Nasi Goreng & Mie Ndhe'lik",[
+  ["Mie Goreng Ndhe'lik Ori",15,"Mie, Sayur, Telur"],["Mie Goreng Ndhe'lik Spesial",20,"Mie, Telur, Sayur, Ayam, Sosis, Bakso"],["Mie Kuah Ndhe'lik Ori",15],["Mie Kuah Ndhe'lik Spesial",20],["Nasi Goreng Ori",15,"Sayur, Telur"],["Nasi Goreng Spesial",18,"Telur, Ayam, Sayur, Sosis, Bakso"]]],
+  ["Snack","Pisang Coklat:10;Pisang Goreng:10;Onion Ring:10;Cireng Ori Sambal Rujak:10;Tanping Original:10;Tanping Isi Abon:15;Tanping Isi Sosis:15;Mix Platter:15;Kentang Goreng:10;Tempe Mendoan:7;Tahu Crispy:7;Nugget:10;Risol Mayo:12;Roti Maryam:8;Roti Maryam Coklat/Keju:10"]]},
+ {title:"Sambal, Pendamping & Nasi", groups:[["Aneka Sambal","Sambal Tomat:3;Sambal Ijo:3;Sambal Tempong:3;Sambal Bawang:3"],["Menu Pendamping","Cha Kangkung:7;Cha Toge:7;Cha Daun Pepaya:7;Terong Sambal:7;Urapan:10;Tahu Tempe Penyet:10"],["Pilihan Nasi","Nasi Putih:5;Nasi Tiwul:5"]]},
+ {title:"Minuman", groups:[["Varian Kopi","Kopi Hitam Cangkir Kecil:5;Kopi Hitam Cangkir Besar:7;Americano:10;Neslo (Nescafe + Milo):12;Kopi Susu:8;Kopi Latte:12;Kopi Cokot:7;Kopi Gelas Cantel:8"],["Aneka Minuman","Kelapa Muda:17;Es Teler Creamy:18;Es Matcha:15;Red Velvet:15;Soda Gembira:13;Naicha:7;Es Chao:6;Wedang Jahe:8;Kujaseruk (Minuman Rempah):8;Kunyit Asam:10;Milo:6;Jeruk:6;Teh:6;Air Mineral:6"]]},
+ {title:"Aneka Jus", list:"Jus Tomat:12;Jus Wortel:12;Jus Nanas:12;Jus Nangka:12;Jus Semangka:12;Jus Melon:12;Jus Alpukat:12;Jus Jambu Merah:12;Jus Hidrasi (Semangka + Nanas):14;Jus Glowing (Tomat + Wortel):14;Jus Imunitas (Wortel + Nanas):14;Jus Antioksidan (Timun + Nanas):14;Jus Wortel + Timun + Nanas:15;Jus Wortel + Timun + Tomat:15;Jus Wortel + Semangka + Timun:15;Jus Nanas + Semangka + Tomat:15;Jus Nanas + Timun + Nipis:15"}
+);
 
 const NOMOR_WA = "6285602808948";
-let currentPage = 0;
-let isFlipping = false;
 
 function formatRupiah(angka) {
     return "Rp " + angka.toLocaleString("id-ID");
 }
 
-function renderPage(index) {
-    const content = document.getElementById("pageContent");
-    const pageNum = document.getElementById("pageNumber");
-    const indicator = document.getElementById("pageIndicator");
-    const prevBtn = document.getElementById("prevPage");
-    const nextBtn = document.getElementById("nextPage");
-    if (!content) return;
-
-    const page = pages[index];
-
-    content.innerHTML = `
-        <div class="page-header">
-            <div class="page-header-inner">
-                <span class="page-kicker">Halaman ${page.kicker}</span>
-                <h3 class="page-title">${page.title}</h3>
-                <p class="page-subtitle">${page.subtitle}</p>
+function row([nama, harga, isi]) {
+    const pesan = encodeURIComponent('Halo Dapoer Ndhelik, saya mau pesan ' + nama);
+    return `
+        <li class="item">
+            <div class="item-row">
+                <span class="item-name">${nama}</span><span class="dots"></span>
+                <span class="price">${formatRupiah(harga * 1000)}</span>
             </div>
-        </div>
-        <div class="menu-list">
-            ${page.items.map((item, i) => `
-                <div class="menu-item" style="animation-delay: ${i * 0.02}s">
-                    <div class="menu-item-row">
-                        <span class="menu-item-name">${item.nama}</span>
-                        <span class="menu-item-dots"></span>
-                        <span class="menu-item-price">${formatRupiah(item.harga)}</span>
-                    </div>
-                    ${item.deskripsi ? `<p class="menu-item-desc">${item.deskripsi}</p>` : ''}
-                    <a href="https://wa.me/${NOMOR_WA}?text=${encodeURIComponent('Halo Dapoer Ndhelik, saya mau pesan ' + item.nama)}"
-                       class="menu-item-order" target="_blank" rel="noopener">Pesan</a>
-                </div>
-            `).join("")}
-        </div>
-    `;
-
-    pageNum.textContent = index + 1;
-    indicator.textContent = `Halaman ${index + 1} / ${pages.length}`;
-    prevBtn.disabled = index === 0;
-    nextBtn.disabled = index === pages.length - 1;
+            ${isi ? `<p class="desc">${isi}</p>` : ''}
+            <a class="order" href="https://wa.me/${NOMOR_WA}?text=${pesan}" target="_blank" rel="noopener">Pesan</a>
+        </li>`;
 }
 
-function flipTo(index, direction) {
-    if (isFlipping) return;
-    if (index < 0 || index >= pages.length) return;
-    isFlipping = true;
-
-    const bookPage = document.getElementById("bookPage");
-    bookPage.classList.add(direction === "next" ? "flip-next" : "flip-prev");
-
-    setTimeout(() => {
-        currentPage = index;
-        renderPage(currentPage);
-    }, 250);
-
-    setTimeout(() => {
-        bookPage.classList.remove("flip-next", "flip-prev");
-        isFlipping = false;
-    }, 700);
+function sheet(page) {
+    const groups = (page.groups || [["", page.list]]).map(([judul, isi]) => {
+        const items = typeof isi === "string"
+            ? isi.split(";").map(s => { const [n, h] = s.split(":"); return [n, +h]; })
+            : isi;
+        return `${judul ? `<h4 class="group-title">${judul}</h4>` : ''}<ul>${items.map(row).join("")}</ul>`;
+    });
+    return `<article class="sheet"><h3 class="sheet-title">${page.title}</h3>${groups.join("")}</article>`;
 }
-
-function nextPage() { flipTo(currentPage + 1, "next"); }
-function prevPage() { flipTo(currentPage - 1, "prev"); }
 
 // ===== INIT =====
 document.addEventListener("DOMContentLoaded", () => {
-    renderPage(0);
-
-    const prevBtn = document.getElementById("prevPage");
-    const nextBtn = document.getElementById("nextPage");
-
-    if (prevBtn) prevBtn.addEventListener("click", prevPage);
-    if (nextBtn) nextBtn.addEventListener("click", nextPage);
-
-    document.addEventListener("keydown", (e) => {
-        const bookSlide = document.getElementById('buku');
-        if (bookSlide.classList.contains('active')) {
-            if (e.key === "ArrowRight") nextPage();
-            if (e.key === "ArrowLeft") prevPage();
-        }
-    });
-
-    let touchStartX = 0;
-    const bookPage = document.getElementById("bookPage");
-    if (bookPage) {
-        bookPage.addEventListener("touchstart", (e) => {
-            touchStartX = e.touches[0].clientX;
-        }, { passive: true });
-
-        bookPage.addEventListener("touchend", (e) => {
-            const diff = touchStartX - e.changedTouches[0].clientX;
-            if (Math.abs(diff) > 60) {
-                if (diff > 0) nextPage();
-                else prevPage();
-            }
-        }, { passive: true });
-    }
+    const sheets = document.getElementById("sheets");
+    sheets.innerHTML = pages.map(sheet).join("");
+    document.querySelectorAll('.chip').forEach(chip => chip.addEventListener('click', () =>
+        sheets.children[+chip.dataset.to].scrollIntoView({ behavior: "smooth" })));
 });

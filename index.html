@@ -2,12 +2,13 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dapoer Ndhelik — Buku Menu</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Playfair+Display:wght@600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="cart.css">
 </head>
 <body>
 
@@ -16,9 +17,8 @@
         <!-- ================= SLIDE 1: HALAMAN UTAMA ================= -->
         <section id="home" class="slide active home-slide">
             <div class="slide-inner">
-                <div class="cover-ornament">✦</div>
                 <img src="logo.png" alt="Dapoer Ndhelik" class="cover-logo">
-                <h1 class="cover-title">Dapoer Ndhelik</h1>
+                <h1 class="cover-title">Dapoer Ndhe’lik</h1>
                 <p class="cover-subtitle">Masakan Rumahan Khas Nusantara</p>
                 
                 <div class="home-nav-grid">
@@ -73,29 +73,8 @@
             <button class="back-btn" onclick="goToSlide('home')"><span>←</span> Kembali</button>
             
             <div class="slide-inner">
-                <div class="book">
-                    <div class="book-spine"></div>
-                    <div class="book-page" id="bookPage">
-                        <div class="page-content" id="pageContent"></div>
-                        <div class="page-number" id="pageNumber">1</div>
-                        <div class="page-corner top-left"></div>
-                        <div class="page-corner top-right"></div>
-                        <div class="page-corner bottom-left"></div>
-                        <div class="page-corner bottom-right"></div>
-                    </div>
-                </div>
-
-                <div class="book-controls">
-                    <button class="book-btn" id="prevPage" aria-label="Sebelumnya">
-                        <span>‹</span> Sebelumnya
-                    </button>
-                    <div class="book-indicator">
-                        <span id="pageIndicator">Halaman 1 / 6</span>
-                    </div>
-                    <button class="book-btn" id="nextPage" aria-label="Selanjutnya">
-                        Selanjutnya <span>›</span>
-                    </button>
-                </div>
+                <nav class="chips"><button class="chip" data-to="0">Utuh</button><button class="chip" data-to="1">Lauk</button><button class="chip" data-to="3">Paket Single</button><button class="chip" data-to="6">Premium</button><button class="chip" data-to="10">Nasi & Snack</button><button class="chip" data-to="12">Minuman</button><button class="chip" data-to="13">Jus</button></nav>
+                <div class="sheets" id="sheets"></div>
             </div>
         </section>
 
@@ -107,9 +86,9 @@
                 <div class="container tentang-wrap">
                     <div class="tentang-text">
                         <span class="section-eyebrow"></span>
-                        <h2 class="section-title-left">Kisah di Balik Dapoer Ndhelik</h2>
+                        <h2 class="section-title-left">Kisah di Balik Dapoer Ndhe’lik</h2>
                         <p>
-                            <strong>Dapoer Ndhelik</strong> lahir dari kecintaan pada masakan rumahan
+                            <strong>Dapoer Ndhe’lik</strong> lahir dari kecintaan pada masakan rumahan
                             yang jujur — tanpa MSG berlebih, tanpa bahan instan. Setiap hidangan
                             dimasak dengan resep turun-temurun, menggunakan bahan segar yang
                             dipilih setiap pagi.
@@ -128,7 +107,7 @@
                         </div>
                         <div class="info-card">
                             <span class="info-label">Harga</span>
-                            <span class="info-value">Mulai Rp 2.000</span>
+                            <span class="info-value">Mulai Rp 3.000</span>
                         </div>
                         <div class="info-card">
                             <span class="info-label">Layanan</span>
@@ -154,16 +133,8 @@
                         <h2 class="section-title">Temukan Kami</h2>
                     </div>
                     <div class="lokasi-card">
-                        <div class="lokasi-pin">
-                            <div class="pin-pulse"></div>
-                            <div class="pin-dot">
-                                <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                                </svg>
-                            </div>
-                        </div>
-                        <h3>Dapoer Ndhelik</h3>
-                        <p>Klik tombol di bawah untuk membuka lokasi kami di Google Maps.</p>
+                        <h3>Dapoer Ndhe’lik</h3>
+                        <p>Jl. Ternate No.75, Krajan, Mangkujayan, Ponorogo<br>Tersedia juga di GrabFood &amp; ShopeeFood.</p>
                         <div class="lokasi-actions">
                             <a href="https://maps.app.goo.gl/DWaX3Ty35f8VmUuy5?g_st=ac" class="btn btn-gold" target="_blank">Buka di Google Maps</a>
                             <a href="https://wa.me/6285602808948?text=Halo%20Dapoer%20Ndhelik,%20saya%20mau%20tanya%20lokasi" class="btn btn-outline" target="_blank">Tanya Lokasi</a>
@@ -213,5 +184,6 @@
     </a>
 
     <script src="script.js"></script>
+    <script src="cart.js"></script>
 </body>
 </html>
