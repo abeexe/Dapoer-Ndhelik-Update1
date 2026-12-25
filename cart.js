@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <textarea id="address" placeholder="No. rumah, RT/RW, dan patokan"></textarea>
                 </div>
                 <textarea id="orderNote" placeholder="Catatan tambahan"></textarea>
-                <button class="buy" data-act="photo">Pesan lewat WhatsApp</button>
+                <button class="buy" data-act="photo">📤 Kirim Foto ke Admin (Otomatis)</button><button class="more" data-act="wa">💬 Buka Chat WA (Teks Saja)</button>
                 <small>Pilih WhatsApp, lalu kontak Dapoer Ndhelik (0856-0280-8948).</small>
                 <button class="more" data-act="more">+ Tambah menu lain</button>
                 <button class="more" data-act="clear">Kosongkan keranjang</button>
@@ -245,7 +245,8 @@ document.addEventListener("DOMContentLoaded", () => {
         return c;
     }
 
-            function sendPhoto() {
+           // ===== FUNGSI 1: Kirim foto + teks langsung ke admin via Web Share =====
+    function kirimFotoKeAdmin() {
         const o = order();
         if (!o) return;
 
@@ -264,17 +265,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const link = o.type === "Diantar" ? mapsLink() : "";
         const pesan = [
-            "Halo Dapoer Ndhelik, saya mau pesan.",
-            o.buyer ? `Nama: ${o.buyer}` : "",
-            o.type ? `Jenis: ${o.type}` : "",
-            o.time ? `Waktu: ${o.time}` : "",
+            "Halo Dapoer Ndhelik, saya mau pesan:",
+            `Nama: ${o.buyer}`,
+            `No. WA: ${o.phone}`,
+            `Jenis: ${o.type}`,
+            `Waktu: ${o.time}`,
+            o.people ? `Jumlah orang: ${o.people}` : "",
+            o.address ? `Alamat: ${o.address}` : "",
             link ? `Lokasi: ${link}` : "",
             "Foto nota terlampir."
         ].filter(Boolean).join("\n");
 
-        const waUrl = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`;
+        // Cek dukungan Web Share API dengan file
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({
+                files: [file],
+                text: pesan
+            }).then(() => {
+                // Share sukses → user sudah pilih WhatsApp, foto + teks terkirim
+            }).catch(err => {
+                if (err.name === "AbortError") return; // user batal
+                // Share gagal → fallback ke wa.me
+                alert("Share gagal. Membuka WhatsApp dengan teks saja — silakan lampirkan foto nota secara manual.");
+                window.location.href = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`;
+            });
+            return;
+        }
 
-        // 1. Unduh foto nota terlebih dahulu
+        // Fallback: browser tidak dukung file share (desktop / browser lama)
+        alert("Browser ini belum mendukung kirim foto otomatis. Foto nota akan diunduh — silakan lampirkan manual di chat WhatsApp.");
         const a = document.createElement("a");
         a.href = URL.createObjectURL(file);
         a.download = file.name;
@@ -282,16 +301,27 @@ document.addEventListener("DOMContentLoaded", () => {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        window.location.href = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`;
+    }
 
-        // 2. LANGSUNG buka WhatsApp Dapoer Ndhelik
-        //    Pakai location.href supaya tidak diblokir popup blocker,
-        //    dan pasti pindah tab/aplikasi WA.
-        window.location.href = waUrl;
+    // ===== FUNGSI 2: Buka chat WA dengan teks saja (fallback manual) =====
+    function bukaChatWA() {
+        const o = order();
+        if (!o) return;
 
-        // 3. Info ke user
-        setTimeout(() => {
-            alert("Foto pesanan diunduh. Lampirkan di chat WhatsApp Dapoer Ndhelik.");
-        }, 300);
+        const link = o.type === "Diantar" ? mapsLink() : "";
+        const pesan = [
+            "Halo Dapoer Ndhelik, saya mau pesan:",
+            `Nama: ${o.buyer}`,
+            `No. WA: ${o.phone}`,
+            `Jenis: ${o.type}`,
+            `Waktu: ${o.time}`,
+            o.people ? `Jumlah orang: ${o.people}` : "",
+            o.address ? `Alamat: ${o.address}` : "",
+            link ? `Lokasi: ${link}` : ""
+        ].filter(Boolean).join("\n");
+
+        window.location.href = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`;
     }
 
     $("cartBtn").onclick = () => {
@@ -314,7 +344,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (act === "close") box.hidden = true;
         if (act === "more") { box.hidden = true; goToSlide("buku"); }
         if (act === "gps") return gps();
-        if (act === "photo") return sendPhoto();
+        if (act === "photo") return kirimFotoKeAdmin();
+        if (act === "wa") return bukaChatWA();
         if (act === "plus") cart[n].qty++;
         if (act === "minus" && cart[n].qty > 1) cart[n].qty--;
         if (act === "del") cart.splice(n, 1);
