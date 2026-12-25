@@ -2,70 +2,62 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Dapoer Ndhelik — Buku Menu</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
     <link rel="stylesheet" href="style.css">
- <link rel="stylesheet" href="cart.css">
+    <link rel="stylesheet" href="cart.css">
     <link rel="stylesheet" href="efek.css">
 </head>
 <body>
+
+    <!-- LAYAR PEMBUKA -->
+    <div class="boot" aria-hidden="true">
+        <img src="logo.png" alt="">
+        <p>Dapoer Ndhe’lik</p>
+        <span></span>
+    </div>
 
     <div class="app-container">
         
         <!-- ================= SLIDE 1: HALAMAN UTAMA ================= -->
         <section id="home" class="slide active home-slide">
             <div class="slide-inner">
-                <img src="logo.png" alt="Dapoer Ndhelik" class="cover-logo">
-                <h1 class="cover-title">Dapoer Ndhe’lik</h1>
-                <p class="cover-subtitle">Masakan Rumahan Khas Nusantara</p>
-                
-                <div class="home-nav-grid">
-                    <button class="home-nav-btn" onclick="goToSlide('buku')">
-                        <span class="hn-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                            </svg>
-                        </span>
-                        <span class="hn-text">Buku Menu</span>
-                    </button>
-                    <button class="home-nav-btn" onclick="goToSlide('tentang')">
-                        <span class="hn-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="12" y1="16" x2="12" y2="12"></line>
-                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                            </svg>
-                        </span>
-                        <span class="hn-text">Tentang Kami</span>
-                    </button>
-                    <button class="home-nav-btn" onclick="goToSlide('lokasi')">
-                        <span class="hn-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                                <circle cx="12" cy="10" r="3"></circle>
-                            </svg>
-                        </span>
-                        <span class="hn-text">Lokasi</span>
-                    </button>
-                    <button class="home-nav-btn" onclick="goToSlide('kontak')">
-                        <span class="hn-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                            </svg>
-                        </span>
-                        <span class="hn-text">Kontak</span>
-                    </button>
-                </div>
-                
-                <div class="cover-info">
-                    <div class="cover-info-item">
-                        <span class="cover-info-label">Jam Buka</span>
-                        <strong>10.00 – 21.00 WIB</strong>
+                <header class="beranda-atas">
+                    <div class="beranda-merek">
+                        <img src="logo.png" alt="">
+                        <span>Dapoer Ndhe’lik</span>
                     </div>
+                    <nav class="beranda-menu">
+                        <button onclick="goToSlide('buku')">Buku Menu</button>
+                        <button onclick="goToSlide('tentang')">Tentang Kami</button>
+                        <button onclick="goToSlide('lokasi')">Lokasi</button>
+                        <button onclick="goToSlide('kontak')">Kontak</button>
+                    </nav>
+                </header>
+
+                <div class="beranda-hero">
+                    <div class="beranda-teks">
+                        <h1>Masakan Rumahan Khas Nusantara</h1>
+                        <p>Setiap hidangan dimasak dengan resep turun-temurun, menggunakan bahan segar yang dipilih setiap pagi.</p>
+                        <button class="beranda-tombol" onclick="goToSlide('buku')">Lihat Buku Menu</button>
+                        <p class="beranda-jam">Buka pukul <strong>10.00 – 21.00 WIB</strong></p>
+                    </div>
+                    <div class="beranda-foto">
+                        <img src="bg2.jpg" alt="Hidangan dan minuman Dapoer Ndhelik">
+                    </div>
+                </div>
+
+                <div class="beranda-galeri">
+                    <img src="bg3.jpg" alt="Ayam panggang dan sayur lodeh" loading="lazy">
+                    <img src="bg4.jpg" alt="Nasi ayam bersaus" loading="lazy">
+                    <img src="bg5.jpg" alt="Nasi dengan lauk bakar" loading="lazy">
+                    <img src="bg6.jpg" alt="Ikan saus telur asin" loading="lazy">
+                    <img src="bg7.jpg" alt="Camilan gulung" loading="lazy">
+                    <img src="bg1.jpg" alt="Sajian lengkap Dapoer Ndhelik" loading="lazy">
                 </div>
             </div>
         </section>
@@ -187,7 +179,7 @@
 
     <script src="script.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-       <script src="cart.js"></script>
+    <script src="cart.js"></script>
 
 </body>
 </html>

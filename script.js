@@ -77,3 +77,26 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll('.chip').forEach(chip => chip.addEventListener('click', () =>
         sheets.children[+chip.dataset.to].scrollIntoView({ behavior: "smooth" })));
 });
+
+// ===== ANIMASI KLIK & PINDAH HALAMAN =====
+document.addEventListener("click", e => {
+    const el = e.target.closest("button, a");
+    if (!el) return;
+    el.classList.remove("ketuk");
+    void el.offsetWidth; // ulangi animasi
+    el.classList.add("ketuk");
+    if (!e.clientX && !e.clientY) return; // klik lewat keyboard
+    const riak = document.createElement("span");
+    riak.className = "riak";
+    riak.style.left = e.clientX + "px";
+    riak.style.top = e.clientY + "px";
+    document.body.appendChild(riak);
+    setTimeout(() => riak.remove(), 600);
+});
+window.addEventListener("hashchange", () => {
+    document.querySelector(".tirai")?.remove();
+    const tirai = document.createElement("div");
+    tirai.className = "tirai";
+    document.body.appendChild(tirai);
+    setTimeout(() => tirai.remove(), 650);
+});

@@ -53,8 +53,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     <textarea id="address" placeholder="No. rumah, RT/RW, dan patokan"></textarea>
                 </div>
                 <textarea id="orderNote" placeholder="Catatan tambahan"></textarea>
-                <button class="buy" data-act="photo">📤 Kirim Foto ke Admin (Otomatis)</button><button class="more" data-act="wa">💬 Buka Chat WA (Teks Saja)</button>
-                <small>Pilih WhatsApp, lalu kontak Dapoer Ndhelik (0856-0280-8948).</small>
+                <button class="buy" data-act="photo">Kirim Pesanan ke WhatsApp Admin</button>
+                <small>Foto nota otomatis diunduh, lalu chat Dapoer Ndhelik terbuka. Tekan kirim di WhatsApp.</small>
                 <button class="more" data-act="more">+ Tambah menu lain</button>
                 <button class="more" data-act="clear">Kosongkan keranjang</button>
             </div>
@@ -245,83 +245,43 @@ document.addEventListener("DOMContentLoaded", () => {
         return c;
     }
 
-           // ===== FUNGSI 1: Kirim foto + teks langsung ke admin via Web Share =====
-    function kirimFotoKeAdmin() {
-        const o = order();
-        if (!o) return;
-
-        const dataUrl = receipt(o).toDataURL("image/png");
-        if (!dataUrl || dataUrl.length < 100) {
-            alert("Gagal membuat gambar nota. Coba lagi.");
-            return;
-        }
-
-        const data = atob(dataUrl.split(",")[1]);
-        const file = new File(
-            [Uint8Array.from(data, ch => ch.charCodeAt(0))],
-            "pesanan-ndhelik.png",
-            { type: "image/png" }
-        );
-
-        const link = o.type === "Diantar" ? mapsLink() : "";
-        const pesan = [
-            "Halo Dapoer Ndhelik, saya mau pesan:",
-            `Nama: ${o.buyer}`,
-            `No. WA: ${o.phone}`,
-            `Jenis: ${o.type}`,
-            `Waktu: ${o.time}`,
-            o.people ? `Jumlah orang: ${o.people}` : "",
-            o.address ? `Alamat: ${o.address}` : "",
-            link ? `Lokasi: ${link}` : "",
-            "Foto nota terlampir."
-        ].filter(Boolean).join("\n");
-
-        // Cek dukungan Web Share API dengan file
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            navigator.share({
-                files: [file],
-                text: pesan
-            }).then(() => {
-                // Share sukses → user sudah pilih WhatsApp, foto + teks terkirim
-            }).catch(err => {
-                if (err.name === "AbortError") return; // user batal
-                // Share gagal → fallback ke wa.me
-                alert("Share gagal. Membuka WhatsApp dengan teks saja — silakan lampirkan foto nota secara manual.");
-                window.location.href = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`;
-            });
-            return;
-        }
-
-        // Fallback: browser tidak dukung file share (desktop / browser lama)
-        alert("Browser ini belum mendukung kirim foto otomatis. Foto nota akan diunduh — silakan lampirkan manual di chat WhatsApp.");
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(file);
-        a.download = file.name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-        window.location.href = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`;
+    // ===== Teks nota untuk chat WhatsApp =====
+    function teksNota(o) {
+        const garis = "--------------------";
+        const t = ["*DAPOER NDHE’LIK*",
+            o.type === "Reservasi" ? "*Rincian Reservasi*" : "*Rincian Pesanan*", garis];
+        info(o).forEach(([k, v]) => t.push(`${k}: ${v}`));
+        if (o.type === "Diantar") t.push(`Google Maps: ${mapsLink()}`);
+        t.push(garis, "*Daftar Pesanan*");
+        cart.forEach((i, n) => {
+            t.push(`${n + 1}. *${i.name}*`, `   ${i.qty} x ${formatRupiah(i.price)} = ${formatRupiah(i.price * i.qty)}`);
+            i.opts.forEach(([label], k) => t.push(`   ${label}: ${i.pick[k]}`));
+            if (i.note) t.push(`   Catatan: ${i.note}`);
+        });
+        t.push(garis);
+        if (o.type === "Diantar") t.push(`Subtotal: ${formatRupiah(total())}`, `Estimasi ongkir: ${formatRupiah(ongkir())}`);
+        t.push(`*TOTAL: ${formatRupiah(total() + ongkir())}*`);
+        return t.join("\n");
     }
 
-    // ===== FUNGSI 2: Buka chat WA dengan teks saja (fallback manual) =====
-    function bukaChatWA() {
+    // ===== Unduh foto nota, lalu buka chat admin berisi teks nota =====
+    function kirimPesanan() {
         const o = order();
         if (!o) return;
-
-        const link = o.type === "Diantar" ? mapsLink() : "";
-        const pesan = [
-            "Halo Dapoer Ndhelik, saya mau pesan:",
-            `Nama: ${o.buyer}`,
-            `No. WA: ${o.phone}`,
-            `Jenis: ${o.type}`,
-            `Waktu: ${o.time}`,
-            o.people ? `Jumlah orang: ${o.people}` : "",
-            o.address ? `Alamat: ${o.address}` : "",
-            link ? `Lokasi: ${link}` : ""
-        ].filter(Boolean).join("\n");
-
-        window.location.href = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`;
+        const url = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(teksNota(o))}`;
+        receipt(o).toBlob(blob => {
+            if (blob) {
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(blob);
+                a.download = "pesanan-ndhelik.png";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+            }
+            // jeda sebentar agar unduhan sempat dimulai
+            setTimeout(() => window.location.href = url, 800);
+        }, "image/png");
     }
 
     $("cartBtn").onclick = () => {
@@ -344,8 +304,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (act === "close") box.hidden = true;
         if (act === "more") { box.hidden = true; goToSlide("buku"); }
         if (act === "gps") return gps();
-        if (act === "photo") return kirimFotoKeAdmin();
-        if (act === "wa") return bukaChatWA();
+        if (act === "photo") return kirimPesanan();
         if (act === "plus") cart[n].qty++;
         if (act === "minus" && cart[n].qty > 1) cart[n].qty--;
         if (act === "del") cart.splice(n, 1);
